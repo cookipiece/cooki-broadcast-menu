@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>방송 메뉴판</title>
+<meta name="description" content="채널포인트·후원·청산으로 할 수 있는 것과 명령어를 한눈에 볼 수 있어요.">
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1114" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root {
+    --bg: #F2F4F6;
+    --surface: #FFFFFF;
+    --sunken: #F2F4F6;
+    --ink: #191F28;
+    --ink-2: #4E5968;
+    --muted: #8B95A1;
+    --line: #E5E8EB;
+    --accent: #E01E5A;
+    --accent-soft: #FFE8EF;
+    --wallet: #191F28;
+    --wallet-ink: #FFFFFF;
+    --wallet-muted: #A4ADB8;
+    --wallet-field: #2B323C;
+    --wallet-accent: #FF7FA6;
+    --shadow: 0 1px 2px rgba(25, 31, 40, .04), 0 6px 20px rgba(25, 31, 40, .04);
+    --r-card: 20px;
+    --r-ctl: 14px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0F1114; --surface: #181B20; --sunken: #22262D; --ink: #F3F5F7; --ink-2: #C4CAD1;
+      --muted: #8B95A1; --line: #2A2F36; --accent: #FF6B98; --accent-soft: #3A1826;
+      --wallet: #22262D; --wallet-ink: #F3F5F7; --wallet-muted: #8B95A1; --wallet-field: #2F353E;
+      --shadow: none; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0F1114; --surface: #181B20; --sunken: #22262D; --ink: #F3F5F7; --ink-2: #C4CAD1;
+    --muted: #8B95A1; --line: #2A2F36; --accent: #FF6B98; --accent-soft: #3A1826;
+    --wallet: #22262D; --wallet-ink: #F3F5F7; --wallet-muted: #8B95A1; --wallet-field: #2F353E;
+    --shadow: none; color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    font-size: 15px; line-height: 1.5; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; letter-spacing: inherit; }
+  button { cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  svg { display: block; flex: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+  [hidden] { display: none !important; }
+
+  .page { max-width: 1120px; margin: 0 auto; padding: 0 16px calc(48px + env(safe-area-inset-bottom)); }
+
+  /* ---------- top ---------- */
+  .top {
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "main" "funds" "wallet";
+    gap: 14px; padding: 22px 4px 0;
+  }
+  .top-main { grid-area: main; }
+  .funds { grid-area: funds; }
+  .wallet { grid-area: wallet; }
+  .top-main { display: grid; gap: 14px; min-width: 0; }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--accent); }
+  h1 { margin: 4px 0 0; font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: -0.04em; }
+  .lede { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .link {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px;
+    border-radius: 999px; background: var(--surface); box-shadow: var(--shadow);
+    font-size: 14px; font-weight: 650; transition: transform .16s ease;
+  }
+  .link svg { width: 14px; height: 14px; color: var(--muted); }
+  .link:active { transform: scale(.97); }
+
+  /* ---------- fundraiser ---------- */
+  .funds { display: grid; gap: 10px; margin: 0 -4px; min-width: 0; }
+  .fund { background: var(--surface); border-radius: 22px; padding: 14px 16px 12px; box-shadow: var(--shadow); display: grid; gap: 10px; min-width: 0; }
+  .fund-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .live {
+    flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px 3px 7px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 800; letter-spacing: 0;
+  }
+  .live i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .25; } }
+  .fund-title { flex: 1; min-width: 0; font-size: 17px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.3; }
+  .fund-pct { flex: none; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .fund-bar { height: 10px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+  .fund-bar i { display: block; height: 100%; width: var(--p, 0%); min-width: 10px; border-radius: 999px; background: var(--accent); transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+  .fund-foot { display: flex; align-items: center; justify-content: space-between; gap: 6px 10px; }
+  .fund-foot > div { min-width: 0; }
+  .fund-date { display: none; }
+  .fund-nums { font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .fund-nums span { font-size: 13px; font-weight: 650; color: var(--muted); letter-spacing: 0; }
+  .fund-due { font-size: 13px; font-weight: 650; color: var(--ink-2); margin-left: 6px; white-space: nowrap; }
+  .fund-how { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+  /* ---------- wallet ---------- */
+  .wallet {
+    background: var(--wallet); color: var(--wallet-ink); border-radius: 22px; padding: 12px 12px 10px;
+    display: grid; gap: 8px; margin: 0 -4px; min-width: 0;
+  }
+  .wallet-field {
+    display: flex; align-items: center; gap: 10px; background: var(--wallet-field);
+    border-radius: 14px; padding: 0 14px; min-height: 54px; cursor: text;
+  }
+  .wallet-field label { flex: none; font-size: 14px; font-weight: 650; color: var(--wallet-muted); cursor: text; }
+  .wallet-field input {
+    flex: 1 1 0; width: 0; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0; text-align: right;
+    font-size: 26px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--wallet-ink);
+  }
+  .wallet-field input::placeholder { color: var(--wallet-muted); opacity: .5; }
+  .wallet-field span { flex: none; font-size: 15px; font-weight: 800; color: var(--wallet-muted); }
+  .wallet-field:focus-within { outline: 2px solid var(--wallet-accent, var(--accent)); }
+  .wallet-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 0 6px; min-height: 32px; }
+  .wallet-msg { font-size: 13px; color: var(--wallet-muted); min-width: 0; }
+  .wallet-msg b { color: var(--wallet-accent, var(--accent)); font-weight: 800; }
+  .wallet-msg.on { color: var(--wallet-ink); font-weight: 650; }
+  .wallet-check { flex: none; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--wallet-muted); }
+  .wallet .chip { background: var(--wallet-field); color: var(--wallet-ink); min-height: 30px; padding: 0 9px; font-size: 13px; border-radius: 9px; }
+  .wallet .chip svg { color: var(--wallet-muted); }
+
+  /* ---------- sticky controls ---------- */
+  .bar {
+    position: sticky; top: 0; z-index: 5; margin: 6px -16px 0; padding: 10px 16px;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px); backdrop-filter: saturate(1.6) blur(14px);
+    display: grid; gap: 10px;
+  }
+  .seg {
+    position: relative; display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--surface); border-radius: 16px; padding: 4px; box-shadow: var(--shadow);
+  }
+  .seg::before {
+    content: ""; position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / 4);
+    border-radius: 12px; background: var(--ink);
+    transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .26s cubic-bezier(.2, .8, .2, 1);
+  }
+  .seg button {
+    position: relative; z-index: 1; border: 0; background: none; min-height: 46px; padding: 4px 2px;
+    display: grid; place-items: center; align-content: center; border-radius: 12px;
+    font-size: 14px; font-weight: 700; color: var(--ink-2); transition: color .2s ease;
+  }
+  .seg button small { font-size: 11px; font-weight: 650; color: var(--muted); margin-top: -2px; transition: color .2s ease; }
+  .seg button[aria-selected="true"] { color: var(--bg); }
+  .seg button[aria-selected="true"] small { color: var(--bg); opacity: .65; }
+  .tools { display: flex; gap: 8px; }
+  .search {
+    flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px;
+    background: var(--surface); border-radius: var(--r-ctl); box-shadow: var(--shadow); color: var(--muted);
+  }
+  .search svg { width: 17px; height: 17px; }
+  .search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 16px; color: var(--ink); }
+  .search input::placeholder { color: var(--muted); }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search:focus-within { outline: 2px solid var(--accent); }
+  .sort {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0 14px; border: 0;
+    background: var(--surface); border-radius: var(--r-ctl); box-shadow: var(--shadow);
+    font-size: 14px; font-weight: 650; color: var(--ink-2);
+  }
+  .sort svg { width: 15px; height: 15px; transition: transform .2s ease; }
+  .sort[data-dir="desc"] svg { transform: rotate(180deg); }
+
+  /* ---------- list ---------- */
+  .note { margin: 4px 4px 12px; color: var(--ink-2); font-size: 14px; }
+  .grid { display: grid; gap: 10px; grid-template-columns: 1fr; }
+  .item {
+    background: var(--surface); border-radius: var(--r-card); padding: 16px 16px 14px; box-shadow: var(--shadow);
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-content: start; transition: opacity .2s ease;
+  }
+  .item-name { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tag { font-size: 11.5px; font-weight: 700; color: var(--ink-2); background: var(--sunken); padding: 3px 8px; border-radius: 999px; letter-spacing: 0; }
+  .price { font-size: 20px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.25; transition: color .2s ease; }
+  .price span { font-size: 13px; font-weight: 700; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
+  .desc { grid-column: 1 / -1; color: var(--ink-2); font-size: 14px; }
+  .need { grid-column: 1 / -1; font-size: 13px; font-weight: 650; color: var(--ink-2); }
+  .chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 11px; border: 0;
+    background: var(--sunken); color: var(--ink); border-radius: 11px;
+    font-size: 14px; font-weight: 650; transition: background .16s ease, color .16s ease, transform .12s ease;
+  }
+  .chip svg { width: 14px; height: 14px; color: var(--muted); transition: color .16s ease; }
+  .chip:active { transform: scale(.96); }
+  .chip.done, .wallet .chip.done { background: var(--accent-soft); color: var(--accent); }
+  .chip.done svg, .wallet .chip.done svg { color: var(--accent); }
+  .chip.more { color: var(--ink-2); }
+  .item.can .price, .item.can .price span { color: var(--accent); }
+  .item.cannot { opacity: .55; }
+  .empty { grid-column: 1 / -1; padding: 44px 16px; text-align: center; color: var(--muted); background: var(--surface); border-radius: var(--r-card); }
+
+  /* ---------- earn ---------- */
+  .bento { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); margin-top: 6px; }
+  .tile { background: var(--surface); border-radius: var(--r-card); padding: 18px; box-shadow: var(--shadow); display: grid; gap: 6px; align-content: start; }
+  .tile.wide { grid-column: 1 / -1; }
+  .tile h2 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink-2); }
+  .big { font-size: 34px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .big small { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: -0.01em; margin-left: 5px; }
+  .tile p { margin: 0; color: var(--ink-2); font-size: 14px; }
+  .rows { display: grid; margin-top: 2px; }
+  .rows > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 15px; }
+  .rows > div:first-child { border-top: 0; }
+  .rows b { font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rows span { color: var(--ink-2); }
+
+  footer { margin: 28px 4px 0; color: var(--muted); font-size: 13px; text-align: center; }
+  .state { margin: 18px 0 0; padding: 44px 16px; text-align: center; color: var(--muted); background: var(--surface); border-radius: var(--r-card); }
+  .page[data-state="loading"] .needs-data, .page[data-state="error"] .needs-data { display: none; }
+  .page[data-state="ready"] .state { display: none; }
+  .eyebrow:empty, .lede:empty { display: none; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 10;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none; max-width: calc(100% - 32px);
+    background: var(--ink); color: var(--bg); border-radius: 999px; padding: 11px 18px;
+    font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .22);
+    transition: opacity .2s ease, transform .26s cubic-bezier(.2, .8, .2, 1);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (min-width: 720px) {
+    .page { padding-inline: 28px; }
+    .bar { margin-inline: -28px; padding-inline: 28px; grid-template-columns: minmax(0, 460px) 1fr; align-items: center; }
+    .grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .bento { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .tile.wide { grid-column: span 2; }
+  }
+  @media (min-width: 1000px) {
+    .top {
+      grid-template-columns: minmax(0, 1fr) 400px; grid-template-areas: "main wallet" "funds funds";
+      align-items: end; gap: 22px 40px; padding-top: 48px; padding-bottom: 6px;
+    }
+    .funds { margin: 0; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
+    .fund-date { display: inline; }
+    h1 { font-size: 42px; }
+    .top-main { gap: 20px; }
+    .wallet { margin: 0; }
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page" id="page" data-state="loading">
+  <header class="top">
+    <div class="top-main">
+      <div>
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 id="title">방송 메뉴판</h1>
+        <p class="lede" id="lede"></p>
+      </div>
+      <nav class="links" id="links" aria-label="바로 가기"></nav>
+    </div>
+    <section class="funds" id="funds" aria-label="진행 중인 모금" hidden></section>
+    <section class="wallet needs-data" aria-label="내 포인트">
+      <div class="wallet-field">
+        <label for="mine">내 포인트</label>
+        <input id="mine" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="wallet-msg">
+        <span>P</span>
+      </div>
+      <div class="wallet-foot">
+        <div class="wallet-msg" id="wallet-msg" aria-live="polite"></div>
+        <div class="wallet-check">확인은 <button class="chip" type="button" id="check-chip"></button></div>
+      </div>
+    </section>
+  </header>
+
+  <div class="bar needs-data">
+    <div class="seg" role="tablist" aria-label="메뉴 종류" id="seg">
+      <button role="tab" type="button" data-tab="points">채널포인트<small id="count-points"></small></button>
+      <button role="tab" type="button" data-tab="donation">후원<small id="count-donation"></small></button>
+      <button role="tab" type="button" data-tab="cashout">청산<small id="count-cashout"></small></button>
+      <button role="tab" type="button" data-tab="earn">모으는 법<small>포인트</small></button>
+    </div>
+    <div class="tools" id="tools">
+      <label class="search">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 3.5 3.5"/></svg>
+        <input id="search" type="search" placeholder="이름이나 명령어로 찾기" autocomplete="off" enterkeyhint="search" aria-label="이름이나 명령어로 찾기">
+      </label>
+      <button class="sort" id="sort" type="button" data-dir="asc">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M4 7l4-4 4 4"/></svg>
+        <span id="sort-label">낮은 가격순</span>
+      </button>
+    </div>
+  </div>
+
+  <p class="state" id="state" role="status">메뉴를 불러오는 중이에요…</p>
+  <main class="needs-data">
+    <p class="note" id="note"></p>
+    <div class="grid" id="grid"></div>
+    <div class="bento" id="bento" hidden></div>
+  </main>
+
+  <footer id="footer" class="needs-data"></footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const CONFIG = {"dataUrl": "https://raw.githubusercontent.com/cookipiece/cooki-broadcast-menu/data/menu.json", "fallbackUrl": "menu.json", "refreshSeconds": 120};
+let MENU = window.__MENU__ || null;
+
+const ICON = {
+  copy: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M3 10.5V4.5A1.5 1.5 0 0 1 4.5 3h6"/></svg>',
+  check: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.5 3 3 6-7"/></svg>',
+  out: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 11 11 5M6 5h5v5"/></svg>',
+};
+const TABS = ["points", "donation", "cashout", "earn"];
+const STORE_KEY = "cooki-broadcast-menu:points";
+
+const $ = id => document.getElementById(id);
+const esc = text => String(text).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const num = value => Number(value || 0).toLocaleString("ko-KR");
+
+let tab = "points";
+let ascending = true;
+let mine = null;
+
+function splitDuration(name) {
+  const lead = /^\((\d+\s*분)\)\s*(.+)$/.exec(name);
+  if (lead) return { name: lead[2], tag: lead[1] + " 동안" };
+  const tail = /^(.+?)\s*\((\d+\s*분)\)$/.exec(name);
+  if (tail) return { name: tail[1], tag: tail[2] + " 동안" };
+  return { name, tag: "" };
+}
+function chip(cmd) {
+  return `<button class="chip" type="button" data-copy="${esc(cmd)}">${esc(cmd)}${ICON.copy}</button>`;
+}
+function chips(cmds, limit) {
+  const shown = cmds.slice(0, limit);
+  const rest = cmds.slice(limit);
+  let html = shown.map(chip).join("");
+  if (rest.length) html += `<button class="chip more" type="button" data-more="${esc(JSON.stringify(rest))}" aria-label="명령어 ${rest.length}개 더 보기">+${rest.length}</button>`;
+  return html;
+}
+function usesPoints(kind) { return kind === "points" || kind === "cashout"; }
+function affordable(kind) {
+  if (mine === null || !MENU) return 0;
+  return (MENU[kind] || []).filter(item => item.price <= mine).length;
+}
+
+function renderItems(kind) {
+  const query = $("search").value.trim().toLowerCase();
+  let items = (MENU[kind] || []).filter(item => {
+    if (!query) return true;
+    return [item.name, item.description || "", ...(item.commands || [])].join(" ").toLowerCase().includes(query);
+  });
+  items = items.slice().sort((a, b) => ascending ? a.price - b.price : b.price - a.price);
+  if (!items.length) return `<div class="empty">찾는 항목이 없어요.</div>`;
+  const unit = kind === "donation" ? "원" : "P";
+  return items.map(item => {
+    const parts = splitDuration(item.name);
+    let state = "";
+    let need = "";
+    if (mine !== null && usesPoints(kind)) {
+      if (item.price <= mine) state = " can";
+      else { state = " cannot"; need = `<div class="need">${num(item.price - mine)}P 더 모으면 쓸 수 있어요</div>`; }
+    }
+    const tag = parts.tag ? `<span class="tag">${esc(parts.tag)}</span>` : "";
+    const desc = item.description ? `<div class="desc">${esc(item.description)}</div>` : "";
+    const cmds = kind !== "donation" && (item.commands || []).length ? `<div class="chips">${chips(item.commands, 3)}</div>` : "";
+    return `<article class="item${state}">
+      <div class="item-name">${esc(parts.name)}${tag}</div>
+      <div class="price">${num(item.price)}<span>${unit}</span></div>
+      ${desc}${need}${cmds}
+    </article>`;
+  }).join("");
+}
+
+function renderEarn() {
+  const e = MENU.earn || {};
+  const tiles = [];
+  if (e.watch && e.watch.points > 0) tiles.push(`<section class="tile wide"><h2>채팅하면서 보기</h2>
+      <div class="big">${num(e.watch.points)}P<small>${num(e.watch.interval_minutes)}분마다</small></div>
+      <p>채팅을 한 번 치면 그 뒤 ${num(e.watch.active_minutes)}분 동안 계속 들어와요.</p></section>`);
+  if (e.chat_points > 0) tiles.push(`<section class="tile"><h2>채팅 한 번</h2>
+      <div class="big">${num(e.chat_points)}P</div>
+      <p>칠 때마다 쌓여요.</p></section>`);
+  if (e.attendance) tiles.push(`<section class="tile"><h2>출석</h2>
+      <div class="big">${num(e.attendance.base)}P<small>부터</small></div>
+      <p>이어서 오면 하루에 ${num(e.attendance.streak_bonus)}P씩 늘어 최대 ${num(e.attendance.max)}P. 하루는 아침 ${e.attendance.reset_hour}시에 바뀌어요.</p></section>`);
+  if ((e.donation || []).length) tiles.push(`<section class="tile wide"><h2>후원 ${num(e.donation_unit || 1000)}원마다</h2><div class="rows">${
+      e.donation.map(d => `<div><span>${esc(d.label)}</span><b>${num(d.points)}P</b></div>`).join("")}</div></section>`);
+  if ((e.commands || []).length) tiles.push(`<section class="tile wide"><h2>알아 두면 좋은 명령어</h2><div class="rows">${
+      e.commands.map(c => `<div><span>${esc(c.what)}</span>${chip(c.cmd)}</div>`).join("")}</div></section>`);
+  return tiles.join("");
+}
+
+function dueText(endTs) {
+  if (!endTs) return "";
+  const end = new Date(endTs * 1000);
+  const days = Math.ceil((end - Date.now()) / 86400000);
+  if (days < 0) return "";
+  const date = `<span class="fund-date"> · ${end.getMonth() + 1}월 ${end.getDate()}일까지</span>`;
+  return days <= 1 ? `오늘 마감` : `D-${days - 1}${date}`;
+}
+function renderFunds() {
+  const funds = MENU.fundraisers || [];
+  const info = MENU.fundraiser || {};
+  $("funds").hidden = !funds.length;
+  $("funds").innerHTML = funds.map(fund => {
+    const percent = Math.min(100, Math.floor(fund.current / Math.max(1, fund.goal) * 100));
+    const reached = fund.current >= fund.goal;
+    const due = dueText(fund.end_ts);
+    const alias = (fund.alias || "").split(",")[0].trim();
+    const command = [info.command || "!모금", alias].filter(Boolean).join(" ");
+    const ratio = info.donation_ratio && info.donation_ratio !== 100
+      ? ` 후원 1,000원 = ${num(info.donation_ratio * 10)}P` : "";
+    return `<article class="fund">
+      <div class="fund-head">
+        <span class="live"><i></i>${reached ? "달성" : "모금 중"}</span>
+        <div class="fund-title">${esc(fund.title)}</div>
+        <div class="fund-pct">${percent}%</div>
+      </div>
+      <div class="fund-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="--p:${percent}%"></i></div>
+      <div class="fund-foot">
+        <div><span class="fund-nums">${num(fund.current)} <span>/ ${num(fund.goal)}P</span></span>${due ? `<span class="fund-due">${due}</span>` : ""}</div>
+        <button class="chip" type="button" data-copy="${esc(command)} " data-toast="${esc(command)} 복사했어요. 뒤에 보낼 포인트를 붙여서 치세요">${esc(command)}${ICON.copy}</button>
+      </div>
+      <p class="fund-how"><b>${esc(command)} 1000</b>처럼 치면 보태져요.${ratio}</p>
+    </article>`;
+  }).join("");
+}
+
+function render() {
+  if (!MENU) return;
+  $("seg").style.setProperty("--i", TABS.indexOf(tab));
+  document.querySelectorAll("#seg button").forEach(button => {
+    const selected = button.dataset.tab === tab;
+    button.setAttribute("aria-selected", String(selected));
+    button.tabIndex = selected ? 0 : -1;
+  });
+  const earn = tab === "earn";
+  $("tools").hidden = earn;
+  $("note").hidden = earn;
+  $("grid").hidden = earn;
+  $("bento").hidden = !earn;
+  $("sort").dataset.dir = ascending ? "asc" : "desc";
+  $("sort-label").textContent = ascending ? "낮은 가격순" : "높은 가격순";
+  if (earn) $("bento").innerHTML = renderEarn();
+  else { $("note").textContent = (MENU.notes || {})[tab] || ""; $("grid").innerHTML = renderItems(tab); }
+  const total = affordable("points") + affordable("cashout");
+  const msg = $("wallet-msg");
+  msg.classList.toggle("on", mine !== null);
+  msg.innerHTML = mine === null ? "넣어 두면 쓸 수 있는 것만 밝게 보여요" : `지금 쓸 수 있는 것 <b>${total}개</b>`;
+}
+
+function setTab(next, push) {
+  if (!TABS.includes(next)) return;
+  tab = next;
+  if (push) history.replaceState(null, "", "#" + next);
+  render();
+}
+function setMine(raw) {
+  const digits = String(raw || "").replace(/[^\d]/g, "").slice(0, 12);
+  mine = digits === "" ? null : Number(digits);
+  $("mine").value = digits === "" ? "" : num(mine);
+  try { digits === "" ? localStorage.removeItem(STORE_KEY) : localStorage.setItem(STORE_KEY, digits); } catch (error) {}
+  render();
+}
+
+let toastTimer = 0;
+function toast(text) {
+  const el = $("toast");
+  el.textContent = text;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 1600);
+}
+function copy(button) {
+  const text = button.dataset.copy;
+  const done = () => {
+    const original = button.innerHTML;
+    button.classList.add("done");
+    button.innerHTML = esc(text.trim()) + ICON.check;
+    setTimeout(() => { button.classList.remove("done"); button.innerHTML = original; }, 1200);
+    toast(button.dataset.toast || `${text} 복사했어요. 채팅창에 붙여 넣으세요`);
+  };
+  try { navigator.clipboard.writeText(text).then(done, done); } catch (error) { done(); }
+}
+
+document.addEventListener("click", event => {
+  const more = event.target.closest("[data-more]");
+  if (more) { more.outerHTML = JSON.parse(more.dataset.more).map(chip).join(""); return; }
+  const button = event.target.closest("[data-copy]");
+  if (button && !button.classList.contains("done")) copy(button);
+});
+$("seg").addEventListener("click", event => {
+  const button = event.target.closest("[data-tab]");
+  if (button) setTab(button.dataset.tab, true);
+});
+$("seg").addEventListener("keydown", event => {
+  if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+  const next = TABS[(TABS.indexOf(tab) + (event.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+  setTab(next, true);
+  document.querySelector(`#seg [data-tab="${next}"]`).focus();
+});
+$("search").addEventListener("input", render);
+$("sort").addEventListener("click", () => { ascending = !ascending; render(); });
+$("mine").addEventListener("input", event => setMine(event.target.value));
+window.addEventListener("hashchange", () => setTab(location.hash.slice(1), false));
+
+function applyMenu(menu) {
+  MENU = menu;
+  for (const kind of ["points", "donation", "cashout"]) {
+    MENU[kind] = MENU[kind] || [];
+    $("count-" + kind).textContent = `${MENU[kind].length}개`;
+  }
+  document.title = MENU.title || "방송 메뉴판";
+  $("title").textContent = MENU.title || "방송 메뉴판";
+  $("eyebrow").textContent = MENU.eyebrow || "";
+  $("lede").textContent = MENU.lede || "";
+  const check = MENU.check_command || "!채널포인트";
+  $("check-chip").dataset.copy = check;
+  $("check-chip").textContent = check;
+  $("links").innerHTML = (MENU.links || []).filter(link => /^https?:/.test(link.url || "")).map(link =>
+    `<a class="link" href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.label)}${ICON.out}</a>`).join("");
+  $("footer").textContent = `${MENU.updated || ""} 기준 · 방송 설정이 바뀌면 이 페이지도 자동으로 바뀌어요.`;
+  $("page").dataset.state = "ready";
+  renderFunds();
+  render();
+}
+
+let lastStamp = null;
+async function fetchMenu(url) {
+  const response = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+  if (!response.ok) throw new Error(String(response.status));
+  return response.json();
+}
+async function refresh() {
+  let menu = null;
+  for (const url of [CONFIG.dataUrl, CONFIG.fallbackUrl]) {
+    if (!url) continue;
+    try { menu = await fetchMenu(url); break; } catch (error) {}
+  }
+  if (!menu) {
+    if (!MENU) { $("page").dataset.state = "error"; $("state").textContent = "메뉴를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요."; }
+    return;
+  }
+  const stamp = JSON.stringify(menu);
+  if (stamp === lastStamp) return;
+  lastStamp = stamp;
+  applyMenu(menu);
+}
+
+const params = new URLSearchParams(location.search);
+if (params.get("theme")) document.documentElement.dataset.theme = params.get("theme");
+const startTab = params.get("tab") || location.hash.slice(1);
+if (TABS.includes(startTab)) tab = startTab;
+let saved = "";
+try { saved = localStorage.getItem(STORE_KEY) || ""; } catch (error) {}
+setMine(params.get("mine") ?? saved);
+
+if (MENU) applyMenu(MENU);
+else {
+  refresh();
+  if (CONFIG.refreshSeconds > 0) {
+    setInterval(() => { if (!document.hidden) refresh(); }, CONFIG.refreshSeconds * 1000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  }
+}
+</script>
+</body>
+</html>
