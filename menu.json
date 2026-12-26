@@ -248,7 +248,7 @@
   },
   {
    "name": "우유스윙",
-   "price": 100,
+   "price": 2000,
    "description": "",
    "commands": []
   }
@@ -304,6 +304,6 @@
    }
   ]
  },
- "updated_ts": 1798284391,
- "updated": "12월 26일 20:26"
+ "updated_ts": 1798284451,
+ "updated": "12월 26일 20:27"
 }
