@@ -247,7 +247,7 @@
    ]
   },
   {
-   "name": "New Reward",
+   "name": "우유스윙",
    "price": 100,
    "description": "",
    "commands": []
@@ -304,6 +304,6 @@
    }
   ]
  },
- "updated_ts": 1798284331,
- "updated": "12월 26일 20:25"
+ "updated_ts": 1798284391,
+ "updated": "12월 26일 20:26"
 }
