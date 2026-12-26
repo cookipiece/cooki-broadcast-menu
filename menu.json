@@ -245,6 +245,12 @@
     "!달키링구매",
     "!달키링 구매"
    ]
+  },
+  {
+   "name": "New Reward",
+   "price": 100,
+   "description": "",
+   "commands": []
   }
  ],
  "earn": {
@@ -298,6 +304,6 @@
    }
   ]
  },
- "updated_ts": 1798193673,
- "updated": "12월 25일 19:14"
+ "updated_ts": 1798284331,
+ "updated": "12월 26일 20:25"
 }
